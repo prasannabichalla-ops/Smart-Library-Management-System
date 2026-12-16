@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Smart Library logo">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ebd08a"/><stop offset="1" stop-color="#c9a24b"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="#0b1a3b"/>
+  <path d="M12 16h14a6 6 0 0 1 6 6v26a5 5 0 0 0-5-5H12z" fill="url(#g)"/>
+  <path d="M52 16H38a6 6 0 0 0-6 6v26a5 5 0 0 1 5-5h15z" fill="#f6f0dd"/>
+  <path d="M46 6l1.7 4.3L52 12l-4.3 1.7L46 18l-1.7-4.3L40 12l4.3-1.7z" fill="#ebd08a"/>
+</svg>

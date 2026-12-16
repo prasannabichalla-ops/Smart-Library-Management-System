@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<main id="main" class="auth-panel" style="min-height:100vh">
+    <div class="auth-card" style="text-align:center">
+        <span class="brand-mark" style="margin:0 auto 1rem;width:56px;height:56px;border-radius:16px;color:var(--navy-950)"><svg class="icon" aria-hidden="true" style="width:28px;height:28px"><use href="#i-book"/></svg></span>
+        <h1 th:text="${status == 404} ? 'Page not found' : (${status == 403} ? 'Not allowed' : 'Something went wrong')">Something went wrong</h1>
+        <p th:if="${status == 404}">We could not find the page you were looking for.</p>
+        <p th:if="${status == 403}">You do not have permission to open that page.</p>
+        <p th:if="${status != 404 and status != 403}">An unexpected problem happened. Please try again in a moment.</p>
+        <div class="pill-row" style="justify-content:center">
+            <a class="btn btn-gold" th:href="@{/}">Back to home</a>
+            <a class="btn btn-ghost" th:href="@{/login}">Login</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

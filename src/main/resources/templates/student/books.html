@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book Collection')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('books')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head">
+            <div><h1>Book collection</h1><p th:text="${#lists.size(books)} + (${#lists.size(books)} == 1 ? ' book found' : ' books found')">12 books found</p></div>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form class="toolbar" th:action="@{/books}" method="get" role="search">
+            <div class="search-input">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input type="search" name="q" th:value="${q}" placeholder="Search by title, author or category" aria-label="Search books" maxlength="100">
+            </div>
+            <input type="hidden" name="category" th:value="${category}" th:if="${category != ''}">
+            <button class="btn btn-gold" type="submit">Search</button>
+            <a class="btn btn-ghost" th:if="${q != '' or category != ''}" th:href="@{/books}">Clear</a>
+        </form>
+
+        <div class="chips" aria-label="Filter by category">
+            <a class="chip" th:classappend="${category == ''} ? 'is-active'" th:href="@{/books(q=${q})}">All</a>
+            <a class="chip" th:each="c : ${categories}" th:classappend="${category == c.name} ? 'is-active'"
+               th:href="@{/books(category=${c.name}, q=${q})}" th:text="${c.name} + ' (' + ${c.count} + ')'">Fiction (3)</a>
+        </div>
+
+        <div class="book-grid">
+            <th:block th:each="b : ${books}">
+                <article th:replace="~{fragments/books :: bookCard(${b}, 'books')}"></article>
+            </th:block>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(books)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <h3>No books match your search</h3>
+            <p>Try a different word, or clear the filters.</p>
+            <a class="btn btn-gold btn-sm" th:href="@{/books}">Show all books</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

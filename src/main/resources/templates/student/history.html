@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transaction History')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('history')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head">
+            <div><h1>Transaction history</h1><p>Every book you have borrowed and returned.</p></div>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card table-card" th:unless="${#lists.isEmpty(history)}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Book</th><th>Category</th><th>Borrowed</th><th>Returned</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${history}">
+                        <td><b th:text="${t.title}">Title</b><br><small class="muted" th:text="${t.author}">Author</small></td>
+                        <td th:text="${t.category}">Category</td>
+                        <td th:text="${t.borrowedDate}">1 Jan 2026</td>
+                        <td th:text="${t.active} ? '-' : ${t.returnedDate}">2 Jan 2026</td>
+                        <td><span class="badge" th:classappend="${t.active} ? 'badge-gold' : 'badge-ok'" th:text="${t.active} ? 'Borrowed' : 'Returned'">Status</span></td>
+                        <td class="actions">
+                            <form th:if="${t.active}" th:action="@{/return/{id}(id=${t.transactionId})}" method="post">
+                                <input type="hidden" name="next" value="history">
+                                <button class="btn btn-ghost btn-sm" type="submit">Return</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(history)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+            <h3>No transactions yet</h3>
+            <p>When you borrow a book it will be recorded here.</p>
+            <a class="btn btn-gold btn-sm" th:href="@{/books}">Browse books</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

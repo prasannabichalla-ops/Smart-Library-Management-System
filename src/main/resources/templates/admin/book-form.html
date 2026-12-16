@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Edit Book' : 'Add Book')}"></head>
+<body class="admin">
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('books')}"></aside>
+    <div class="side-backdrop"></div>
+    <div class="admin-main">
+        <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+        <main id="main" class="admin-content">
+            <div class="page-head">
+                <div><h1 th:text="${editing} ? 'Edit book' : 'Add a new book'">Add a new book</h1>
+                    <p>Fill in the details below.</p></div>
+                <a class="btn btn-ghost" th:href="@{/admin/books}"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Back to books</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card" style="max-width:680px">
+                <form th:action="${editing} ? @{/admin/books/{id}/edit(id=${book.id})} : @{/admin/books/new}" method="post">
+                    <div class="field">
+                        <label for="title">Book title</label>
+                        <input id="title" name="title" type="text" required maxlength="200" th:value="${form.title}">
+                    </div>
+                    <div class="field">
+                        <label for="author">Author</label>
+                        <input id="author" name="author" type="text" required maxlength="150" th:value="${form.author}">
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="category">Category</label>
+                            <input id="category" name="category" type="text" list="categoryList" required maxlength="80" th:value="${form.category}" autocomplete="off">
+                            <datalist id="categoryList"><option th:each="c : ${suggested}" th:value="${c}"></option></datalist>
+                            <small class="hint">Pick a suggestion or type a new category.</small>
+                        </div>
+                        <div class="field">
+                            <label for="quantity">Total copies</label>
+                            <input id="quantity" name="quantity" type="number" min="1" max="500" required th:value="${form.quantity}">
+                            <small class="hint" th:if="${editing and book != null}" th:text="'Currently ' + ${book.available} + ' of ' + ${book.quantity} + ' copies are on the shelf.'">hint</small>
+                        </div>
+                    </div>
+                    <div class="pill-row" style="margin-top:.6rem">
+                        <button class="btn btn-gold" type="submit" th:text="${editing} ? 'Save changes' : 'Add book'">Save</button>
+                        <a class="btn btn-ghost" th:href="@{/admin/books}">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

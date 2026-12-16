@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Members')}"></head>
+<body class="admin">
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('members')}"></aside>
+    <div class="side-backdrop"></div>
+    <div class="admin-main">
+        <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+        <main id="main" class="admin-content">
+            <div class="page-head">
+                <div><h1>Members</h1><p th:text="${#lists.size(members)} + (${#lists.size(members)} == 1 ? ' registered student' : ' registered students')">5 students</p></div>
+                <a class="btn btn-gold" th:href="@{/admin/members/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add member</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card table-card">
+                <div class="table-tools">
+                    <div class="search-input">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input type="search" data-filter-table="#membersTable" placeholder="Filter by name, email or student ID" aria-label="Filter members">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table" id="membersTable">
+                        <thead><tr><th>Member</th><th>Student ID</th><th>Branch / Year</th><th>Phone</th><th>On loan</th><th>Waiting</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${members}" th:attr="data-search=${#strings.toLowerCase(m.name + ' ' + m.email + ' ' + (m.studentId ?: ''))}">
+                            <td><div class="cell-person"><span class="avatar avatar-sm" th:text="${m.initials}">AK</span>
+                                <div><b th:text="${m.name}">Name</b><small th:text="${m.email}">email</small></div></div></td>
+                            <td th:text="${m.studentId != null and !m.studentId.isEmpty()} ? ${m.studentId} : '-'">ID</td>
+                            <td><span th:text="${m.branch != null and !m.branch.isEmpty()} ? ${m.branch} : '-'">CSE</span>
+                                <small class="muted" th:if="${m.year != null and !m.year.isEmpty()}" th:text="' · ' + ${m.year}">· 2nd Year</small></td>
+                            <td th:text="${m.phone != null and !m.phone.isEmpty()} ? ${m.phone} : '-'">phone</td>
+                            <td><span class="tag-count" th:text="${m.activeLoans}">0</span></td>
+                            <td><span class="tag-count" th:text="${m.activeWaits}">0</span></td>
+                            <td class="actions">
+                                <button type="button" class="btn btn-danger-soft btn-sm js-remove-member"
+                                        th:attr="data-id=${m.id},data-name=${m.name},data-loans=${m.activeLoans},data-waits=${m.activeWaits}">
+                                    <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button>
+                            </td>
+                        </tr>
+                        <tr data-empty-row th:attr="hidden=${!#lists.isEmpty(members)} ? 'hidden'"><td colspan="7" class="muted" style="text-align:center;padding:2rem">No members found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Remove-member confirmation. The member id is put into the hidden field by app.js when you press Remove. -->
+<dialog id="removeMemberDialog" class="modal" aria-labelledby="rmTitle">
+    <form th:action="@{/admin/members/remove}" method="post">
+        <input type="hidden" name="memberId" value="">
+        <div class="modal-body">
+            <div class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></div>
+            <h3 id="rmTitle">Remove this member?</h3>
+            <p>You are about to remove <b data-r-name>this member</b>. Their account will be deleted and they will no longer be able to sign in. Their past transaction history is kept for the library records.</p>
+            <p class="tiny" data-r-waits hidden>Their waiting-list places will be cancelled, and any copy held for them goes to the next student in line.</p>
+            <div class="modal-extra" data-r-extra hidden>
+                <p style="margin:0 0 .6rem;color:inherit"><b data-r-loans>1 borrowed book</b> not yet returned.</p>
+                <label class="check"><input type="checkbox" name="returnBooks" value="true"><span>Also mark their borrowed books as returned, then remove the member</span></label>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" data-r-cancel>Cancel</button>
+            <button type="submit" class="btn btn-danger">Remove member</button>
+        </div>
+    </form>
+</dialog>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

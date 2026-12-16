@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body class="admin">
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('dashboard')}"></aside>
+    <div class="side-backdrop"></div>
+    <div class="admin-main">
+        <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+        <main id="main" class="admin-content">
+            <div class="page-head">
+                <div><h1>Dashboard</h1><p>Welcome back, <span th:text="${me.firstName}">Admin</span>. Here is the library at a glance.</p></div>
+                <div class="pill-row">
+                    <a class="btn btn-gold" th:href="@{/admin/books/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add book</a>
+                    <a class="btn btn-ghost" th:href="@{/admin/members/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add member</a>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="stats">
+                <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></span><div><b th:text="${titles}">0</b><span>Book titles</span></div></div>
+                <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><div><b th:text="${copiesAvailable}">0</b><span>Copies available</span></div></div>
+                <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><div><b th:text="${members}">0</b><span>Registered members</span></div></div>
+                <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></span><div><b th:text="${activeLoans}">0</b><span>Books on loan</span></div></div>
+                <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b th:text="${waiting}">0</b><span>On waiting lists</span></div></div>
+                <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><div><b th:text="${outOfStock}">0</b><span>Titles with no copy free</span></div></div>
+            </section>
+
+            <div class="grid-2" style="margin-top:1.5rem">
+                <section class="card table-card">
+                    <div class="card-head" style="padding:1.2rem 1.2rem 0"><h3>Recent transactions</h3><a class="link-more" th:href="@{/admin/transactions}">View all</a></div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Member</th><th>Book</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${recent}">
+                                <td th:text="${t.memberName}">Member</td>
+                                <td th:text="${t.bookTitle}">Book</td>
+                                <td><span class="badge" th:classappend="${t.active} ? 'badge-gold' : 'badge-ok'" th:text="${t.active} ? 'Borrowed' : 'Returned'">Status</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recent)}"><td colspan="3" class="muted">No transactions yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="card">
+                    <div class="card-head"><h3>Books by category</h3><a class="link-more" th:href="@{/admin/books}">Manage</a></div>
+                    <div class="bar-list">
+                        <div class="bar-row" th:each="c : ${categories}">
+                            <div><span th:text="${c.name}">Category</span><span th:text="${c.count}">3</span></div>
+                            <div class="bar"><i th:style="'width:' + ${c.count * 100 / maxCategory} + '%'"></i></div>
+                        </div>
+                        <p class="muted" th:if="${#lists.isEmpty(categories)}">No books yet.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmDialog}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

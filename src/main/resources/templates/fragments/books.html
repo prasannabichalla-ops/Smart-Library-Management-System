@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== The right button for a book: Borrow / Join waitlist / status =====
+     Every button is a real form that talks to the Java backend (StudentController). -->
+<th:block th:fragment="bookAction(b, next)">
+    <th:block th:switch="${b.myStatus}">
+        <a th:case="'borrowed'" class="btn btn-ghost btn-sm" th:href="@{/my-books}">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>In My Books</a>
+        <a th:case="'waiting'" class="btn btn-ghost btn-sm" th:href="@{/waitlist}">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <span th:text="'Waiting · #' + ${b.myPosition}">Waiting</span></a>
+        <form th:case="'ready'" th:action="@{/borrow/{id}(id=${b.id})}" method="post">
+            <input type="hidden" name="next" th:value="${next}">
+            <button class="btn btn-gold btn-sm btn-block" type="submit">Borrow now (held for you)</button>
+        </form>
+        <th:block th:case="*">
+            <form th:if="${b.inStock}" th:action="@{/borrow/{id}(id=${b.id})}" method="post">
+                <input type="hidden" name="next" th:value="${next}">
+                <button class="btn btn-gold btn-sm btn-block" type="submit">Borrow</button>
+            </form>
+            <form th:unless="${b.inStock}" th:action="@{/join-waitlist/{id}(id=${b.id})}" method="post">
+                <input type="hidden" name="next" th:value="${next}">
+                <button class="btn btn-ghost btn-sm btn-block" type="submit">Join Waitlist</button>
+            </form>
+        </th:block>
+    </th:block>
+</th:block>
+
+<!-- ===== One book card (Books page, Dashboard) ===== -->
+<article th:fragment="bookCard(b, next)" class="book-card">
+    <span th:replace="~{fragments/layout :: cover(${b.title}, ${b.author}, ${b.tone})}"></span>
+    <h3 class="book-title" th:text="${b.title}">Title</h3>
+    <p class="book-author" th:text="${b.author}">Author</p>
+    <div class="book-meta">
+        <span class="badge badge-gold badge-plain" th:text="${b.category}">Category</span>
+        <span th:if="${b.inStock}" class="badge badge-ok" th:text="${b.available} + ' of ' + ${b.quantity} + ' available'">2 of 3 available</span>
+        <span th:unless="${b.inStock}" class="badge badge-warn">All borrowed</span>
+    </div>
+    <div class="book-actions">
+        <th:block th:replace="~{fragments/books :: bookAction(${b}, ${next})}"></th:block>
+    </div>
+</article>
+
+<!-- ===== Recommendation carousel (horizontal, smooth, with a clearly selected card) ===== -->
+<section th:fragment="recCarousel(recs, next)" class="rec-hero on-dark">
+    <div class="rec-hero-head">
+        <div>
+            <span class="eyebrow">Recommended for you</span>
+            <h2>Books you may enjoy next</h2>
+            <p th:if="${recs.personalised}">Because you have borrowed from: <b th:text="${recs.categoryText}">Programming</b></p>
+            <p th:unless="${recs.personalised}">You have not borrowed yet, so here are some books to start with.</p>
+        </div>
+        <span class="muted tiny" style="color:rgba(255,255,255,.55)">Swipe, drag or use the arrows</span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(recs.books)}" class="empty" style="color:rgba(255,255,255,.7)">
+        <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+        <h3 style="color:#fff">Nothing to suggest yet</h3>
+        <p>Borrow a book or two and your picks will appear here.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(recs.books)}">
+        <div class="carousel">
+            <button type="button" class="carousel-btn prev" aria-label="Previous book" disabled><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+            <div class="carousel-track" role="list" tabindex="0" aria-label="Recommended books">
+                <article class="rec-card" role="listitem" th:each="b : ${recs.books}" th:attr="data-id=${b.id}">
+                    <button type="button" class="rec-pick" aria-pressed="false">
+                        <span th:replace="~{fragments/layout :: cover(${b.title}, ${b.author}, ${b.tone})}"></span>
+                        <span class="rc-title" th:text="${b.title}">Title</span>
+                        <span class="rc-author" th:text="${b.author}">Author</span>
+                        <span class="rc-cat" th:text="${b.category}">Category</span>
+                    </button>
+                    <th:block th:replace="~{fragments/books :: bookAction(${b}, ${next})}"></th:block>
+                </article>
+            </div>
+            <button type="button" class="carousel-btn next" aria-label="Next book"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="carousel-dots" aria-hidden="false"></div>
+
+        <div class="rec-detail" th:each="b : ${recs.books}" th:attr="data-detail-for=${b.id}" hidden>
+            <div>
+                <h3 th:text="${b.title}">Title</h3>
+                <p><span th:text="${b.author}">Author</span> · <span th:text="${b.category}">Category</span> ·
+                    <span th:if="${b.inStock}" th:text="${b.available} + ' of ' + ${b.quantity} + ' copies available'">2 copies available</span>
+                    <span th:unless="${b.inStock}">all copies are borrowed - join the waiting list</span></p>
+            </div>
+            <div class="btn-row">
+                <th:block th:replace="~{fragments/books :: bookAction(${b}, ${next})}"></th:block>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

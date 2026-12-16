@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('profile')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head"><div><h1>My profile</h1><p>Your registered details.</p></div></div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section class="card profile-card">
+            <div class="profile-side">
+                <div class="avatar avatar-xl" th:text="${profile.initials}">AK</div>
+                <h2 style="font-size:1.4rem;margin-bottom:.2rem" th:text="${profile.name}">Name</h2>
+                <span class="badge badge-gold badge-plain">Student</span>
+            </div>
+            <div>
+                <dl class="detail-grid">
+                    <div><dt>Email</dt><dd th:text="${profile.email}">email</dd></div>
+                    <div><dt>Phone</dt><dd th:text="${profile.phone != null and !profile.phone.isEmpty()} ? ${profile.phone} : '-'">phone</dd></div>
+                    <div><dt>College</dt><dd th:text="${profile.college != null and !profile.college.isEmpty()} ? ${profile.college} : '-'">college</dd></div>
+                    <div><dt>Student ID</dt><dd th:text="${profile.studentId != null and !profile.studentId.isEmpty()} ? ${profile.studentId} : '-'">id</dd></div>
+                    <div><dt>Branch</dt><dd th:text="${profile.branch != null and !profile.branch.isEmpty()} ? ${profile.branch} : '-'">branch</dd></div>
+                    <div><dt>Year</dt><dd th:text="${profile.year != null and !profile.year.isEmpty()} ? ${profile.year} : '-'">year</dd></div>
+                    <div><dt>Section</dt><dd th:text="${profile.section != null and !profile.section.isEmpty()} ? ${profile.section} : '-'">section</dd></div>
+                </dl>
+                <hr class="divider">
+                <div class="stats">
+                    <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><div><b th:text="${borrowedNow}">0</b><span>Borrowed now</span></div></div>
+                    <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span><div><b th:text="${totalBorrowed}">0</b><span>Total borrowed</span></div></div>
+                    <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b th:text="${onWaitlist}">0</b><span>On waiting list</span></div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

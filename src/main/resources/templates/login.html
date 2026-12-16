@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Login')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<main id="main" class="auth">
+    <aside class="auth-art on-dark">
+        <a class="brand" th:href="@{/}"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Smart Library</a>
+        <div th:replace="~{fragments/layout :: floatBooks}"></div>
+        <div>
+            <h2>Welcome back to your <em>reading corner</em></h2>
+            <p>Pick up where you left off - your borrowed books, waiting list and recommendations are ready.</p>
+        </div>
+    </aside>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <span class="role-tag"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Student</span>
+            <h1>Student Login</h1>
+            <p>Sign in with the email and password you registered with.</p>
+
+            <div class="alert alert-success" role="status" th:if="${param.registered != null}">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+                <div class="alert-body">Your account was created. Please sign in.</div>
+            </div>
+            <div class="alert alert-info" role="status" th:if="${param.logout != null}">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <div class="alert-body">You have been logged out.</div>
+            </div>
+            <div class="alert alert-error" role="alert" th:if="${error}">
+                <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                <div class="alert-body" th:text="${error}">Login problem</div>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" required autocomplete="username" maxlength="150" th:value="${email}">
+                </div>
+                <div th:replace="~{fragments/layout :: pwField('password', 'Password', 'current-password', null, null)}"></div>
+                <button class="btn btn-gold btn-block" type="submit">Sign in</button>
+            </form>
+            <p class="auth-alt">New here? <a th:href="@{/register}">Create an account</a></p>
+            <p class="auth-alt"><a th:href="@{/admin/login}">Library administrator? Admin login</a></p>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

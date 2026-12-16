@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Discover Your Next Favourite Book')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+
+<header class="topbar is-transparent">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+            Smart Library
+        </a>
+        <button type="button" class="nav-toggle" aria-label="Open menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <nav class="nav-links" aria-label="Main">
+            <a href="#featured">Featured</a>
+            <a href="#categories">Categories</a>
+            <a href="#about">About</a>
+            <a th:if="${me == null}" th:href="@{/login}">Login</a>
+            <a th:if="${me == null}" th:href="@{/register}" class="btn btn-gold btn-sm">Register</a>
+            <a th:if="${me != null and !me.admin}" th:href="@{/dashboard}" class="btn btn-gold btn-sm">My dashboard</a>
+            <a th:if="${me != null and me.admin}" th:href="@{/admin}" class="btn btn-gold btn-sm">Admin dashboard</a>
+        </nav>
+    </div>
+</header>
+
+<main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero on-dark">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <span class="eyebrow">Smart Library Management System</span>
+                <h1>Discover Your Next <em>Favourite</em> Book</h1>
+                <p class="hero-lead">Search the whole catalogue, borrow in a click, and join a fair
+                    first-come, first-served waiting list when a title is out. Suggestions come from the
+                    categories you already enjoy.</p>
+                <div class="hero-cta">
+                    <a class="btn btn-gold" th:href="@{/register}">Create account</a>
+                    <a class="btn btn-ghost on-dark" th:href="@{/login}">Student Login</a>
+                </div>
+                <div class="hero-note">
+                    <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Fair waiting list</span>
+                    <span><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>Picks for you</span>
+                    <span><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Every loan tracked</span>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: floatBooks}"></div>
+        </div>
+        <img class="shelf" th:src="@{/images/shelf.svg}" alt="" width="1440" height="230">
+    </section>
+
+    <!-- ================= FEATURED BOOKS ================= -->
+    <section class="section" id="featured">
+        <div class="container">
+            <div class="section-title reveal">
+                <span class="eyebrow">From our shelves</span>
+                <h2>Featured books</h2>
+                <p>A peek at what is waiting for you. Sign in to borrow.</p>
+            </div>
+            <div class="book-grid">
+                <article class="book-card reveal" th:each="b : ${featured}">
+                    <span th:replace="~{fragments/layout :: cover(${b.title}, ${b.author}, ${b.tone})}"></span>
+                    <h3 class="book-title" th:text="${b.title}">Title</h3>
+                    <p class="book-author" th:text="${b.author}">Author</p>
+                    <div class="book-meta">
+                        <span class="badge badge-gold badge-plain" th:text="${b.category}">Category</span>
+                        <span th:if="${b.inStock}" class="badge badge-ok">Available</span>
+                        <span th:unless="${b.inStock}" class="badge badge-warn">All borrowed</span>
+                    </div>
+                    <div class="book-actions"><a class="btn btn-ghost btn-sm" th:href="@{/login}">Sign in to borrow</a></div>
+                </article>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(featured)}">
+                <svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>
+                <h3>The shelves are being stocked</h3>
+                <p>Books will appear here as soon as the librarian adds them.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CATEGORIES ================= -->
+    <section class="section alt" id="categories">
+        <div class="container">
+            <div class="section-title reveal">
+                <span class="eyebrow">Browse by interest</span>
+                <h2>Popular categories</h2>
+                <p>Programming to fantasy - find the shelf that suits your mood.</p>
+            </div>
+            <div class="cat-grid">
+                <a class="cat-card reveal" th:each="c : ${categories}" th:href="@{/books(category=${c.name})}">
+                    <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></span>
+                    <span><b th:text="${c.name}">Category</b><small th:text="${c.count} + (${c.count} == 1 ? ' title' : ' titles')">3 titles</small></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section" id="about">
+        <div class="container about-grid">
+            <div class="reveal">
+                <span class="eyebrow">About Smart Library</span>
+                <h2>A calmer way to run and use a library</h2>
+                <p class="muted">Smart Library is a digital library management system designed to make finding,
+                    borrowing and managing books easier - for students and for the librarian.</p>
+                <a class="btn btn-gold" th:href="@{/register}">Join the library</a>
+            </div>
+            <div class="feature-list">
+                <div class="feature reveal">
+                    <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                    <div><h3>First come, first served</h3><p>When every copy is out, join the waiting list. Returned copies are held for the student who has waited longest.</p></div>
+                </div>
+                <div class="feature reveal">
+                    <span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+                    <div><h3>Picks based on your reading</h3><p>Recommendations follow the categories of books you have borrowed before - a simple, transparent rule.</p></div>
+                </div>
+                <div class="feature reveal">
+                    <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+                    <div><h3>Tools for the librarian</h3><p>Manage books, members and every transaction from one secure admin dashboard.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

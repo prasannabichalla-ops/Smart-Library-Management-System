@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('dashboard')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <!-- Welcome -->
+        <section class="welcome">
+            <span class="eyebrow" style="color:var(--gold-300)">Student dashboard</span>
+            <h1>Welcome back, <em th:text="${me.firstName}">Student</em></h1>
+            <p th:if="${!#lists.isEmpty(borrowed)}" th:text="'You currently have ' + ${#lists.size(borrowed)} + (${#lists.size(borrowed)} == 1 ? ' book' : ' books') + ' borrowed. Happy reading!'">You have books.</p>
+            <p th:if="${#lists.isEmpty(borrowed)}">You have no books borrowed right now. Find your next read below.</p>
+            <div class="pill-row on-dark">
+                <a class="btn btn-gold btn-sm" th:href="@{/books}">Browse books</a>
+                <a class="btn btn-ghost btn-sm on-dark" th:href="@{/recommendations}">See recommendations</a>
+            </div>
+            <div th:replace="~{fragments/layout :: floatBooks}"></div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats" aria-label="Your statistics">
+            <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+                <div><b th:text="${#lists.size(borrowed)}">0</b><span>Books borrowed now</span></div></div>
+            <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                <div><b th:text="${#lists.size(waits)}">0</b><span>On waiting list</span></div></div>
+            <div class="stat"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></span>
+                <div><b th:text="${totalBorrowed}">0</b><span>Books borrowed in total</span></div></div>
+            <div class="stat"><span class="stat-icon gold"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg></span>
+                <div><b th:text="${titleCount}">0</b><span>Titles in the library</span></div></div>
+        </section>
+
+        <!-- Borrowed books -->
+        <div class="section-head">
+            <h2>Your borrowed books</h2>
+            <a class="link-more" th:href="@{/my-books}">Manage <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+        </div>
+        <div class="loan-list">
+            <article class="loan-card" th:each="l : ${borrowed}">
+                <span th:replace="~{fragments/layout :: cover(${l.title}, ${l.author}, ${l.tone})}"></span>
+                <div class="loan-info">
+                    <h3 class="book-title" th:text="${l.title}">Title</h3>
+                    <p class="book-author" th:text="${l.author}">Author</p>
+                    <span class="badge badge-gold badge-plain" th:text="'Borrowed ' + ${l.borrowedDate}">Borrowed</span>
+                    <form th:action="@{/return/{id}(id=${l.transactionId})}" method="post">
+                        <input type="hidden" name="next" value="dashboard">
+                        <button class="btn btn-ghost btn-sm" type="submit">Return book</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(borrowed)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+            <h3>No borrowed books yet</h3>
+            <p>Browse the collection and borrow something you like.</p>
+            <a class="btn btn-gold btn-sm" th:href="@{/books}">Browse books</a>
+        </div>
+
+        <!-- Waiting list + recent transactions -->
+        <div class="grid-2" style="margin-top:2rem">
+            <section class="card">
+                <div class="card-head"><h3>Waiting list</h3><a class="link-more" th:href="@{/waitlist}">Open</a></div>
+                <ul class="timeline" th:unless="${#lists.isEmpty(waits)}">
+                    <li th:each="w : ${waits}">
+                        <span class="queue-no" th:classappend="${w.ready} ? 'is-ready'" th:text="${w.ready} ? '✓' : ${w.position}">1</span>
+                        <div class="tl-main"><b th:text="${w.title}">Title</b>
+                            <small th:if="${w.waiting}" th:text="'You are number ' + ${w.position} + ' in line'">position</small>
+                            <small th:if="${w.ready}">Ready - a copy is held for you</small></div>
+                        <form th:if="${w.ready}" th:action="@{/claim-waitlist/{id}(id=${w.id})}" method="post">
+                            <input type="hidden" name="next" value="dashboard">
+                            <button class="btn btn-gold btn-sm" type="submit">Borrow</button>
+                        </form>
+                    </li>
+                </ul>
+                <div class="empty" th:if="${#lists.isEmpty(waits)}" style="padding:1.2rem"><p>You are not waiting for any book.</p></div>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h3>Recent activity</h3><a class="link-more" th:href="@{/history}">All history</a></div>
+                <ul class="timeline" th:unless="${#lists.isEmpty(recent)}">
+                    <li th:each="t : ${recent}">
+                        <span class="dot" th:classappend="${t.active} ? 'out' : 'in'"><svg class="icon" aria-hidden="true"><use th:href="${t.active} ? '#i-book' : '#i-check'"/></svg></span>
+                        <div class="tl-main"><b th:text="${t.title}">Title</b>
+                            <small th:text="${t.active} ? 'Borrowed ' + ${t.borrowedDate} : 'Returned ' + ${t.returnedDate}">Borrowed</small></div>
+                        <span class="badge" th:classappend="${t.active} ? 'badge-gold' : 'badge-ok'" th:text="${t.active} ? 'Borrowed' : 'Returned'">Status</span>
+                    </li>
+                </ul>
+                <div class="empty" th:if="${#lists.isEmpty(recent)}" style="padding:1.2rem"><p>Your borrowing activity will show up here.</p></div>
+            </section>
+        </div>
+
+        <!-- Recommendations -->
+        <div style="margin-top:2.4rem">
+            <section th:replace="~{fragments/books :: recCarousel(${recs}, 'dashboard')}"></section>
+        </div>
+
+        <!-- Available now -->
+        <div class="section-head">
+            <h2>Available now</h2>
+            <a class="link-more" th:href="@{/books}">Whole collection <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="b : ${availableBooks}">
+                <article th:replace="~{fragments/books :: bookCard(${b}, 'dashboard')}"></article>
+            </th:block>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(availableBooks)}"><h3>Every copy is borrowed at the moment</h3><p>Join a waiting list from the Books page.</p></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<div th:replace="~{fragments/layout :: confirmDialog}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/carousel.js}" defer></script>
+</body>
+</html>

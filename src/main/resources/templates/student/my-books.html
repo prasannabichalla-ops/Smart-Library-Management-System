@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Books')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('my-books')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head">
+            <div><h1>My borrowed books</h1><p>Return a book as soon as you finish - someone may be waiting for it.</p></div>
+            <a class="btn btn-ghost" th:href="@{/history}"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Full history</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="loan-list">
+            <article class="loan-card" th:each="l : ${borrowed}">
+                <span th:replace="~{fragments/layout :: cover(${l.title}, ${l.author}, ${l.tone})}"></span>
+                <div class="loan-info">
+                    <h3 class="book-title" th:text="${l.title}">Title</h3>
+                    <p class="book-author" th:text="${l.author}">Author</p>
+                    <div class="pill-row">
+                        <span class="badge badge-gold badge-plain" th:text="${l.category}">Category</span>
+                        <span class="badge badge-plain" th:text="'Borrowed ' + ${l.borrowedDate}">Borrowed</span>
+                    </div>
+                    <form th:action="@{/return/{id}(id=${l.transactionId})}" method="post">
+                        <input type="hidden" name="next" value="my-books">
+                        <button class="btn btn-gold btn-sm" type="submit">Return book</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(borrowed)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+            <h3>You have not borrowed any books</h3>
+            <p>Your borrowed books will be listed here.</p>
+            <a class="btn btn-gold btn-sm" th:href="@{/books}">Browse books</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

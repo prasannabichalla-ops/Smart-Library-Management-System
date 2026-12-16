@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recommended For You')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('recommendations')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head">
+            <div><h1>Recommended for you</h1><p>Hand-picked from the categories you already read.</p></div>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <section th:replace="~{fragments/books :: recCarousel(${recs}, 'recommendations')}"></section>
+
+        <section class="card" style="margin-top:1.6rem">
+            <h3>How are these chosen?</h3>
+            <p class="muted" style="margin:0" th:if="${recs.personalised}">
+                We look at the categories of the books you have borrowed before and suggest other books from those
+                categories (books you hold right now are left out). Your most recent category comes first.
+                This is a simple rule - not machine learning.</p>
+            <p class="muted" style="margin:0" th:unless="${recs.personalised}">
+                Once you borrow a book, we suggest more books from the same categories. Until then you see books from
+                the collection in A-Z order. This is a simple rule - not machine learning.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/carousel.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Books')}"></head>
+<body class="admin">
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div class="admin-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar('books')}"></aside>
+    <div class="side-backdrop"></div>
+    <div class="admin-main">
+        <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+        <main id="main" class="admin-content">
+            <div class="page-head">
+                <div><h1>Manage books</h1><p th:text="${#lists.size(books)} + (${#lists.size(books)} == 1 ? ' title' : ' titles')">12 titles</p></div>
+                <a class="btn btn-gold" th:href="@{/admin/books/new}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add book</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="card table-card">
+                <form class="table-tools" th:action="@{/admin/books}" method="get" role="search">
+                    <div class="search-input">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input type="search" name="q" th:value="${q}" placeholder="Search title, author or category" aria-label="Search books" maxlength="100">
+                    </div>
+                    <button class="btn btn-navy btn-sm" type="submit">Search</button>
+                    <a class="btn btn-ghost btn-sm" th:if="${q != ''}" th:href="@{/admin/books}">Clear</a>
+                </form>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Book</th><th>Category</th><th>Copies</th><th>Status</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${books}">
+                            <td><b th:text="${b.title}">Title</b><br><small class="muted" th:text="${b.author}">Author</small></td>
+                            <td><span class="badge badge-gold badge-plain" th:text="${b.category}">Category</span></td>
+                            <td><span class="tag-count" th:text="${b.available} + ' / ' + ${b.quantity}">2 / 3</span> <small class="muted">available</small></td>
+                            <td>
+                                <span th:if="${b.inStock}" class="badge badge-ok">In stock</span>
+                                <span th:unless="${b.inStock}" class="badge badge-warn">All on loan</span>
+                            </td>
+                            <td class="actions">
+                                <a class="btn btn-ghost btn-sm" th:href="@{/admin/books/{id}/edit(id=${b.id})}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit</a>
+                                <form th:action="@{/admin/books/delete}" method="post" class="inline-form"
+                                      th:data-confirm="'Delete ' + ${b.title} + ' permanently? People waiting for it are removed from its list. Past history is kept.'"
+                                      data-confirm-title="Delete this book?" data-confirm-label="Yes, delete book">
+                                    <input type="hidden" name="bookId" th:value="${b.id}">
+                                    <button class="btn btn-danger-soft btn-sm" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(books)}"><td colspan="5" class="muted" style="text-align:center;padding:2rem">No books found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmDialog}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

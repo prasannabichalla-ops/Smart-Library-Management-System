@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Waiting List')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<div th:replace="~{fragments/layout :: studentNav('waitlist')}"></div>
+
+<main id="main" class="page">
+    <div class="container">
+        <div class="page-head">
+            <div><h1>My waiting list</h1><p>First come, first served - the student who has waited longest gets the next returned copy.</p></div>
+            <a class="btn btn-ghost" th:href="@{/books}">Find books</a>
+        </div>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="loan-list">
+            <article class="loan-card" th:each="w : ${waits}">
+                <span th:replace="~{fragments/layout :: cover(${w.title}, ${w.author}, ${w.tone})}"></span>
+                <div class="loan-info">
+                    <h3 class="book-title" th:text="${w.title}">Title</h3>
+                    <p class="book-author" th:text="${w.author}">Author</p>
+                    <div class="pill-row">
+                        <span th:if="${w.waiting}" class="badge badge-warn" th:text="'Number ' + ${w.position} + ' in line'">Number 2 in line</span>
+                        <span th:if="${w.ready}" class="badge badge-ok">Ready for you</span>
+                        <span class="badge badge-plain" th:text="'Joined ' + ${w.createdDate}">Joined</span>
+                    </div>
+                    <p class="tiny muted" style="margin:.5rem 0 0" th:if="${w.waiting}">We will hold a copy for you when it is your turn.</p>
+                    <p class="tiny muted" style="margin:.5rem 0 0" th:if="${w.ready}">A copy is being held for you - borrow it now.</p>
+                    <div class="pill-row" style="margin-top:auto;padding-top:.6rem">
+                        <form th:if="${w.ready}" th:action="@{/claim-waitlist/{id}(id=${w.id})}" method="post">
+                            <input type="hidden" name="next" value="waitlist">
+                            <button class="btn btn-gold btn-sm" type="submit">Borrow now</button>
+                        </form>
+                        <form th:action="@{/cancel-waitlist/{id}(id=${w.id})}" method="post"
+                              data-confirm="You will lose your place in the queue for this book."
+                              data-confirm-title="Leave the waiting list?" data-confirm-label="Yes, leave the list">
+                            <input type="hidden" name="next" value="waitlist">
+                            <button class="btn btn-danger-soft btn-sm" type="submit">Leave list</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="card empty" th:if="${#lists.isEmpty(waits)}">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <h3>You are not on any waiting list</h3>
+            <p>When a book has no copies left, press <b>Join Waitlist</b> on its card.</p>
+            <a class="btn btn-gold btn-sm" th:href="@{/books}">Browse books</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+<div th:replace="~{fragments/layout :: confirmDialog}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

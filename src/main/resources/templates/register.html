@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: icons}"></div>
+<main id="main" class="auth auth-wide">
+    <aside class="auth-art on-dark">
+        <a class="brand" th:href="@{/}"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Smart Library</a>
+        <div th:replace="~{fragments/layout :: floatBooks}"></div>
+        <div>
+            <h2>Your library card, <em>reimagined</em></h2>
+            <p>Create a student account to borrow books, join waiting lists and get picks based on what you love.</p>
+        </div>
+    </aside>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <span class="role-tag"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>New student</span>
+            <h1>Create your account</h1>
+            <p>It only takes a minute.</p>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <form th:action="@{/register}" method="post">
+                <div class="field-row">
+                    <div class="field">
+                        <label for="name">Full name</label>
+                        <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" th:value="${form.name}">
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone (10 digits)</label>
+                        <input id="phone" name="phone" type="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" autocomplete="tel" th:value="${form.phone}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" required maxlength="150" autocomplete="email" th:value="${form.email}">
+                </div>
+                <div class="field">
+                    <label for="college">College</label>
+                    <input id="college" name="college" type="text" required maxlength="120" th:value="${form.college}">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="studentId">Student ID</label>
+                        <input id="studentId" name="studentId" type="text" required maxlength="40" th:value="${form.studentId}">
+                    </div>
+                    <div class="field">
+                        <label for="branch">Branch</label>
+                        <select id="branch" name="branch" required>
+                            <option value="">Select branch</option>
+                            <option th:each="b : ${branches}" th:value="${b}" th:text="${b}" th:selected="${b == form.branch}">CSE</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="year">Year</label>
+                        <select id="year" name="year" required>
+                            <option value="">Select year</option>
+                            <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == form.year}">1st Year</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="section">Section <span class="muted">(optional)</span></label>
+                        <input id="section" name="section" type="text" maxlength="20" th:value="${form.section}">
+                    </div>
+                </div>
+                <div th:replace="~{fragments/layout :: pwField('password', 'Password', 'new-password', '6', 'At least 6 characters.')}"></div>
+                <button class="btn btn-gold btn-block" type="submit">Create account</button>
+            </form>
+            <p class="auth-alt">Already registered? <a th:href="@{/login}">Student Login</a></p>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
